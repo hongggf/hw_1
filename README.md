@@ -4,8 +4,8 @@ An end-to-end data analysis project examining insurance claim workflows to uncov
 
 ## Demo Link
 
-- **Project Repository & Visual Report:** [View on GitHub](https://github.com/hongggf/hw_1#screenshots-of-visualizationsresults)
-- **Analysis Script:** [scripts/analyze_claims.py](scripts/analyze_claims.py)
+- **Visual Report:** [View Charts & Results on GitHub](https://github.com/hongggf/hw_1#screenshots-of-visualizationsresults)
+- **Cleaned Dataset:** [data/cleaned_insurance_claims.csv](data/cleaned_insurance_claims.csv)
 
 ## Table of Contents
 
@@ -71,8 +71,9 @@ Auditing `1,221` raw cross-system records uncovered and resolved the following i
 
 ## Technologies
 
-- **Python** (`pandas`, `numpy`, `matplotlib`, `seaborn`) – Data generation, cleaning, analysis, and visualization
-- **SQL & Spreadsheets** – Cross-system querying, audit checks, and management summary tables
+- **SQL & Spreadsheets** (Excel / Google Sheets) – Cross-system querying, data auditing, and summary tables
+- **Python** (`pandas`, `matplotlib`, `seaborn`) – Data cleaning, exploratory analysis, and chart generation
+- **BI & Visualization** (Power BI / Tableau) – Executive reporting and visual summaries
 - **Git & GitHub** – Version control and project documentation
 
 ## Setup
@@ -82,14 +83,8 @@ Auditing `1,221` raw cross-system records uncovered and resolved the following i
    git clone https://github.com/hongggf/hw_1.git
    cd hw_1
    ```
-2. Install dependencies and run the analysis pipeline:
-   ```bash
-   pip install -r requirements.txt
-   python scripts/analyze_claims.py
-   ```
-   *(Or run directly with `uv`: `uv run --with pandas --with numpy --with matplotlib --with seaborn python scripts/analyze_claims.py`)*
-
-This regenerates the cleaned dataset in `data/` and all three charts in `images/`.
+2. Open [`data/raw_insurance_claims.csv`](data/raw_insurance_claims.csv) or [`data/cleaned_insurance_claims.csv`](data/cleaned_insurance_claims.csv) in Excel, Google Sheets, SQL, or your preferred BI tool to explore the records.
+3. View all charts directly in this `README.md` or inside the `images/` folder.
 
 ## Approach
 
