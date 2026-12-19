@@ -4,7 +4,8 @@ An end-to-end data analysis project examining insurance claim workflows to uncov
 
 ## Demo Link
 
-- **Interactive Dashboard / Report:** [View Project Demo](https://hongggf.github.io/hw_1) *(update with your live dashboard, notebook, or presentation link)*
+- **Project Repository & Visual Report:** [View on GitHub](https://github.com/hongggf/hw_1#screenshots-of-visualizationsresults)
+- **Analysis Script:** [scripts/analyze_claims.py](scripts/analyze_claims.py)
 
 ## Table of Contents
 
@@ -29,45 +30,50 @@ This project focuses on answering two core business questions:
 
 ## Data Understanding
 
-To capture the full lifecycle of each claim, data is gathered from multiple operational systems—online customer portals, branch offices, core policy systems, and finance platforms.
+To capture the full lifecycle of each claim, data is gathered from multiple operational systems—online customer portals, branch offices, core policy systems, and finance platforms—stored in [`data/raw_insurance_claims.csv`](data/raw_insurance_claims.csv) and cleaned into [`data/cleaned_insurance_claims.csv`](data/cleaned_insurance_claims.csv).
 
 ### Data Sources
-- **Claim Submissions:** Claim IDs, claim types (medical, life, auto, property), submission channels, and submission timestamps.
-- **Policy Statuses:** Policy IDs, coverage status (active, lapsed, recently reinstated), and effective dates.
-- **Document Checklists:** Required vs. received documents and completeness flags.
-- **Adjuster Notes:** Review outcomes, rejection reasons, and escalation logs.
-- **Approval Timestamps:** Stage-by-stage timestamps across intake, verification, review, and final approval.
-- **Finance Payouts:** Approved payout amounts, currencies, and disbursement timestamps.
+- **Claim Submissions:** Claim IDs, claim types (Medical, Life, Property, Auto), submission channels, and submission timestamps.
+- **Policy Statuses:** Policy IDs and coverage status (Active vs. Recently Reinstated).
+- **Document Checklists:** Required vs. received documents and completeness flags (`docs_complete`).
+- **Adjuster Notes:** Review outcomes (`Approved` / `Rejected`) and rejection reasons.
+- **Approval Timestamps:** Stage-by-stage durations across Intake, Document Verification, Adjuster Review, and Finance Payout.
+- **Finance Payouts:** Approved payout amounts across `USD`, `EUR`, and `GBP` (normalized to `USD`) and payout timestamps.
 
-### Initial Data Quality Checks
-Before analysis, cross-system records are audited to verify integrity:
-- **Completeness:** Checking whether rejection reasons are populated for all rejected claims.
-- **Referential Integrity:** Confirming every `claim_id` accurately maps to a valid `policy_id`.
-- **Chronological Consistency:** Validating that dates follow a logical sequence (`submitted_at` ≤ `approved_at` ≤ `paid_at`).
+### Initial Data Quality Audit Results
+Auditing `1,221` raw cross-system records uncovered and resolved the following issues before analysis:
+- **Test Entries Removed:** `6` test records (`TEST-*`) dropped.
+- **Duplicates Removed:** `15` duplicate `claim_id` rows removed.
+- **Chronological Errors Removed:** `5` records where `approved_at < submitted_at` removed.
+- **Missing Rejection Reasons Flagged:** `8` blank rejection reasons labeled as *Unspecified / Under Audit*.
+- **Final Clean Dataset:** **`1,195` valid quarterly claims** ready for analysis.
 
 ## Screenshots of Visualizations/Results
 
-> *Replace the placeholder paths below with screenshots from your dashboard or notebook once generated.*
+### 1. Quarterly Rejection Rates by Claim Type & Policy Status
+![Quarterly Rejection Rate by Claim Type](images/rejection_by_claim_type.png)
 
-| Rejection Rate by Claim Type | Average Payout Turnaround by Stage |
-| :---: | :---: |
-| ![Rejection Rate by Claim Type](images/rejection_by_claim_type.png) | ![Payout Turnaround Time](images/payout_turnaround_stages.png) |
+### 2. Average Payout Turnaround Time by Processing Stage
+![Average Claim Payout Turnaround by Processing Stage](images/payout_turnaround_stages.png)
+
+### 3. Top Root Causes of Claim Rejections (After Label Standardization)
+![Top Root Causes of Claim Rejections](images/rejection_reasons_breakdown.png)
 
 ### Key Findings & Recommendations
-- **Missing Documents Drive Delays:** Incomplete submission checklists are a leading cause of back-and-forth holds on medical and life claims.
-- **Reinstated Policy Risk:** Recently reinstated policies experience noticeably higher rejection rates due to waiting periods and eligibility checks.
-- **Approval Bottleneck:** A single manual review stage accounts for a disproportionate share of total turnaround time during peak volume periods.
+- **Medical Claims Have the Highest Rejection Rate:** **Medical claims lead at 27.1%** (121/447), followed by **Life (15.8%)**, **Property (12.5%)**, and **Auto (12.1%)**.
+- **Recently Reinstated Policies Are 2.3× More Likely to Be Rejected:** Claims on recently reinstated policies are rejected at **34.9%** vs. **14.9%** on active policies (reaching **50.7%** for reinstated Medical policies).
+- **Incomplete Documentation Dominates Rejections:** After merging *"Missing Docs"* and *"Incomplete Document"* into *Incomplete Documentation*, missing paperwork accounts for **67.7% (149 claims)** of all rejections.
+- **Adjuster Review & Document Verification Bottleneck Medical and Life Payouts:** **Life claims average 22.7 days** and **Medical claims average 18.3 days** to pay out (compared to **9.3 days** for Property and **7.2 days** for Auto). Document Verification and Adjuster Review alone account for **73%+** of total turnaround time.
 - **Recommended Actions:**
-  1. Simplify customer-facing document checklists with clearer submission instructions.
-  2. Introduce automated pre-review validation checks before claims enter adjuster queues.
-  3. Allocate flexible/extra review staff during seasonal peak claim periods.
+  1. **Simpler Document Checklists:** Redesign customer submission checklists with clear required-document guides for Medical and Life claims.
+  2. **Automated Pre-Review Validation:** Add portal/mobile completeness checks and reinstated-policy eligibility alerts before claims enter adjuster queues.
+  3. **Peak-Period Staffing:** Allocate additional adjusters to Medical and Life review queues during high-volume periods to clear the review bottleneck.
 
 ## Technologies
 
-- **SQL** – Querying, joining, and validating multi-system claim and policy tables
-- **Python** (`pandas`, `numpy`, `matplotlib`, `seaborn`) – Data cleaning, transformation, and exploratory analysis
-- **Spreadsheets** (Excel / Google Sheets) – Quick pivot checks and stakeholder summary tables
-- **BI & Visualization** (Power BI / Tableau) – Executive dashboards for management reporting
+- **Python** (`pandas`, `numpy`, `matplotlib`, `seaborn`) – Data generation, cleaning, analysis, and visualization
+- **SQL & Spreadsheets** – Cross-system querying, audit checks, and management summary tables
+- **Git & GitHub** – Version control and project documentation
 
 ## Setup
 
@@ -76,14 +82,14 @@ Before analysis, cross-system records are audited to verify integrity:
    git clone https://github.com/hongggf/hw_1.git
    cd hw_1
    ```
-2. Install required Python packages:
+2. Install dependencies and run the analysis pipeline:
    ```bash
    pip install -r requirements.txt
+   python scripts/analyze_claims.py
    ```
-3. Run the data preparation and analysis scripts (or open the notebook):
-   ```bash
-   jupyter notebook notebooks/claim_analytics.ipynb
-   ```
+   *(Or run directly with `uv`: `uv run --with pandas --with numpy --with matplotlib --with seaborn python scripts/analyze_claims.py`)*
+
+This regenerates the cleaned dataset in `data/` and all three charts in `images/`.
 
 ## Approach
 
@@ -91,20 +97,20 @@ This project follows the **6-Step Data Analysis Lifecycle**:
 
 1. **Asking the Question:** Defined clear, measurable business questions around quarterly claim rejection leaders and medical/life payout delays.
 2. **Getting the Data:** Consolidated claim submissions, policy statuses, document checklists, adjuster notes, approval timestamps, and finance payout records across portals, branches, core systems, and finance.
-3. **Investigating the Data:** Audited cross-system consistency—checking for blank rejection reasons, mismatched claim-to-policy IDs, and out-of-order timestamps.
-4. **Preparing the Data:** Cleaned the dataset by dropping test and duplicate entries, standardizing inconsistent labels (e.g., merging *"Missing Docs"* and *"Incomplete Document"* into a single category), and aligning currencies and time zones/timestamps.
-5. **Analyzing the Data:** Analyzed cleaned datasets using SQL, spreadsheets, Python, and dashboards to pinpoint missing-document holds, elevated rejection rates on recently reinstated policies, and specific approval-step bottlenecks.
-6. **Presenting the Results:** Compiled findings into an executive visual summary with concrete recommendations (simpler document checklists, automated pre-review checks, and peak-period staffing).
+3. **Investigating the Data:** Audited cross-system consistency—checking for blank rejection reasons, mismatched/duplicate claim IDs, and out-of-order timestamps.
+4. **Preparing the Data:** Cleaned the dataset by dropping `6` test rows, `15` duplicates, and `5` invalid timestamp records; standardized inconsistent labels (merging *"Missing Docs"* and *"Incomplete Document"* into *"Incomplete Documentation"*); and aligned multi-currency amounts (`EUR`/`GBP` → `USD`) and timestamps.
+5. **Analyzing the Data:** Analyzed `1,195` cleaned claims in Python to quantify rejection rates by claim type and policy status, break down turnaround times by processing stage, and rank rejection root causes.
+6. **Presenting the Results:** Summarized insights in visual charts with targeted operational fixes (simpler checklists, automated pre-review validation, and peak-period adjuster staffing).
 
 ## Status
 
 - [x] Define business questions and project scope
-- [x] Outline data sources and data quality audit rules
-- [x] Document cleaning and analysis methodology
-- [ ] Upload final charts and dashboard screenshots
-- [ ] Publish live demo link
+- [x] Build raw dataset and run data quality audit rules
+- [x] Clean, standardize, and analyze quarterly claim records
+- [x] Generate and embed visualizations in README
+- [x] Publish repository on GitHub
 
-*Project Status: **In Progress (v1.0)***
+*Project Status: **Completed (v1.0)***
 
 ## Credits
 
